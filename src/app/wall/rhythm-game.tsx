@@ -14,7 +14,7 @@ import {
 import styles from "./wall.module.css";
 
 type Lane = 0 | 1;
-type Phase = "ready" | "loading" | "playing" | "paused" | "cleared" | "error";
+type Phase = "ready" | "loading" | "playing" | "paused" | "failed" | "cleared" | "error";
 type LaneFeedback = { id: number; kind: "hit" | "miss" | "tap"; position: number };
 type Note = { time: number; lane: Lane; duration: number };
 type Round = { next: number; hits: number; misses: number; points: number };
@@ -44,7 +44,7 @@ export function RhythmGame() {
   const [holding, setHolding] = useState(false);
   const [best, setBest] = useState(0);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
-  const { hitWindow, approach } = DIFFICULTIES[settings.difficulty];
+  const { hitWindow, approach, missLimit } = DIFFICULTIES[settings.difficulty];
   const [touchLayout, setTouchLayout] = useState(false);
   const lateWindow = touchLayout ? 0 : hitWindow;
   const { keys } = settings;
@@ -97,6 +97,10 @@ export function RhythmGame() {
     showFeedback(note.lane, kind, offset);
     if (kind === "miss") {
       current.misses += 1;
+      if (current.misses === missLimit) {
+        videoRef.current?.pause();
+        setPhase("failed");
+      }
       return;
     }
     current.hits += 1;
@@ -110,7 +114,7 @@ export function RhythmGame() {
         // Keep the best score for this visit if storage is blocked.
       }
     }
-  }, [showFeedback]);
+  }, [missLimit, showFeedback]);
 
   const advance = useCallback((now: number) => {
     const current = round.current;
@@ -122,6 +126,7 @@ export function RhythmGame() {
       finishNote(held, "hit");
     }
     while (
+      current.misses < missLimit &&
       holdSource.current === null &&
       current.next < CHART.length &&
       now >= CHART[current.next].time + lateWindow
@@ -129,7 +134,8 @@ export function RhythmGame() {
       finishNote(CHART[current.next], "miss", -lateWindow);
     }
     if (current.next !== previous) setScore({ ...current });
-  }, [finishNote, lateWindow]);
+    return current.misses < missLimit;
+  }, [finishNote, lateWindow, missLimit]);
 
   useEffect(() => {
     if (phase !== "playing") return;
@@ -139,9 +145,8 @@ export function RhythmGame() {
     let frame: number;
     const update = () => {
       const now = video.currentTime;
-      advance(now);
       setTime(now);
-      frame = requestAnimationFrame(update);
+      if (advance(now)) frame = requestAnimationFrame(update);
     };
 
     frame = requestAnimationFrame(update);
@@ -192,8 +197,7 @@ export function RhythmGame() {
     if (phase !== "playing" || !video || video.paused || video.seeking) return;
     const now = video.currentTime;
     const previous = round.current.next;
-    advance(now);
-    if (holdSource.current !== null) return;
+    if (!advance(now) || holdSource.current !== null) return;
 
     const current = round.current;
     const note = CHART[current.next];
@@ -212,8 +216,7 @@ export function RhythmGame() {
 
   const release = useCallback((source: string | null) => {
     if (source === null || holdSource.current !== source) return;
-    advance(videoRef.current?.currentTime ?? 0);
-    if (holdSource.current !== source) return;
+    if (!advance(videoRef.current?.currentTime ?? 0) || holdSource.current !== source) return;
     holdSource.current = null;
     setHolding(false);
     finishNote(CHART[round.current.next], "miss");
@@ -254,7 +257,13 @@ export function RhythmGame() {
     ? Math.max(0, Math.min(1, (time - currentNote.time) / currentNote.duration))
     : 0;
   const roundActive = phase === "playing" || phase === "paused";
-  const result = phase === "paused" ? "Paused." : phase === "cleared" ? "Song complete." : phase === "error" ? "The track couldn’t play." : "";
+  const results = {
+    paused: "Paused.",
+    failed: "Ah snap! you need to up yo game fam. Try again?",
+    cleared: "Song complete.",
+    error: "The track couldn’t play.",
+  };
+  const result = phase in results ? results[phase as keyof typeof results] : "";
 
   return (
     <>
@@ -277,9 +286,8 @@ export function RhythmGame() {
             } else if (videoRef.current) {
               const video = videoRef.current;
               video.pause();
-              advance(video.currentTime);
               setTime(video.currentTime);
-              setPhase("paused");
+              if (advance(video.currentTime)) setPhase("paused");
             }
             return;
           }
@@ -312,8 +320,7 @@ export function RhythmGame() {
               aria-label="Bad Apple music video"
               onError={() => setPhase("error")}
               onEnded={(event) => {
-                advance(event.currentTarget.currentTime);
-                setPhase("cleared");
+                if (advance(event.currentTarget.currentTime)) setPhase("cleared");
               }}
             />
             {phase !== "playing" && (
@@ -342,7 +349,7 @@ export function RhythmGame() {
           <span>Score <strong>{score.points}</strong></span>
           <span>Best <strong>{best}</strong></span>
           <span>Hits <strong>{score.hits}</strong></span>
-          <span>Misses <strong>{score.misses}</strong></span>
+          <span>Misses <strong>{score.misses}/{missLimit}</strong></span>
         </div>
         <p className={styles.instructions}>
           <span className={styles.keyboardInstructions}>Tap a lane or press {keyLabel(keys[0])} or {keyLabel(keys[1])}</span>

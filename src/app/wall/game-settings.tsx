@@ -4,9 +4,9 @@ import { useRef, useState } from "react";
 import styles from "./wall.module.css";
 
 export const DIFFICULTIES = {
-  easy: { label: "Easy", hitWindow: 0.22, approach: 1.9 },
-  normal: { label: "Normal", hitWindow: 0.16, approach: 1.5 },
-  hard: { label: "Hard", hitWindow: 0.10, approach: 1.15 },
+  easy: { label: "Easy", hitWindow: 0.22, approach: 1.9, missLimit: 10 },
+  normal: { label: "Normal", hitWindow: 0.16, approach: 1.5, missLimit: 6 },
+  hard: { label: "Hard", hitWindow: 0.10, approach: 1.15, missLimit: 3 },
 } as const;
 
 export type Settings = {
