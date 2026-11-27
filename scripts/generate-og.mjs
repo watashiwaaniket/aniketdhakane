@@ -280,9 +280,9 @@ function cards() {
     },
     {
       file: "wall.png",
-      eyebrow: "WALL",
-      title: "Coming soon",
-      subtitle: "A quieter place for shorter notes. Not open yet.",
+      eyebrow: "ARCADE",
+      title: "SyncLine",
+      subtitle: "A two-lane rhythm game synced to the beat.",
       pathLabel: "aniketdhakane.xyz/wall",
       accent: "#d7c4a3",
     },

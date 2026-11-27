@@ -4,11 +4,11 @@ import { RhythmGame } from "./rhythm-game";
 import styles from "./wall.module.css";
 
 export const metadata: Metadata = socialMeta({
-  title: "Wall — Aniket Dhakane",
-  description: "Play a two-lane Bad Apple rhythm game on the Wall.",
+  title: "SyncLine — Aniket Dhakane",
+  description: "Play SyncLine, a two-lane rhythm game in the Arcade.",
   path: "/wall",
   image: "wall",
-  alt: "Aniket Dhakane’s Wall",
+  alt: "SyncLine — Aniket Dhakane’s Arcade",
 });
 
 export default function Wall() {

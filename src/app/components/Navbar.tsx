@@ -14,7 +14,7 @@ type NavItem = {
 };
 
 const navItems: NavItem[] = [
-  { href: "/wall", label: "wall" },
+  { href: "/wall", label: "arcade" },
   { href: "/projects", label: "projects" },
   { href: "/blog", label: "blog" },
   { href: "/aniketdhakane.pdf", label: "resume", accent: true },

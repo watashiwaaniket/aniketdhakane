@@ -267,7 +267,7 @@ export function RhythmGame() {
 
   return (
     <>
-      <nav className={styles.wallNav} aria-label="Wall">
+      <nav className={styles.wallNav} aria-label="Arcade">
         <Link href="/" className={styles.back}>← Home</Link>
         <GameSettings settings={settings} disabled={phase === "loading" || roundActive} onSave={saveSettings} />
       </nav>
@@ -307,7 +307,7 @@ export function RhythmGame() {
         }}
       >
         <header className={styles.header}>
-          <h1 id="wall-game-title">Bad Apple!!</h1>
+          <h1 id="wall-game-title">SyncLine</h1>
           <span>3:39</span>
         </header>
         <div className={styles.tv}>
@@ -317,7 +317,7 @@ export function RhythmGame() {
               poster="/wall-bad-apple.webp"
               preload="none"
               playsInline
-              aria-label="Bad Apple music video"
+              aria-label="SyncLine music video"
               onError={() => setPhase("error")}
               onEnded={(event) => {
                 if (advance(event.currentTarget.currentTime)) setPhase("cleared");
