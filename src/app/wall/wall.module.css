@@ -170,11 +170,10 @@
 
 .note {
   position: absolute;
-  top: calc(50% - 6px);
-  left: calc(14% - 6px);
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
+  inset-block: 0;
+  left: calc(14% - 8px);
+  width: 16px;
+  border-radius: 3px;
   background: var(--note-color);
   outline: 1px solid var(--foreground);
 }
@@ -434,5 +433,41 @@
 
   .touchControls button:active {
     scale: 0.96;
+  }
+}
+
+
+.score {
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+}
+
+.note[data-hold="true"] {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--note-color) 36%, var(--card));
+  border: 1px solid var(--note-color);
+}
+
+.holdFill {
+  display: block;
+  height: 100%;
+  background: var(--note-color);
+}
+
+.holdCue {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lane[data-cue="true"] .holdCue {
+    display: block;
+    position: absolute;
+    inset: 50% 0.5rem auto auto;
+    translate: 0 -50%;
+    font: 600 0.75rem var(--font-geist-mono), monospace;
+  }
+
+  .lane[data-cue="true"] .holdCue[data-holding="true"]::after {
+    content: "ing";
   }
 }
