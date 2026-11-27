@@ -383,3 +383,56 @@
 .settingsActions {
   justify-content: flex-end;
 }
+
+.touchControls,
+.touchInstructions {
+  display: none;
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+  .keyboardInstructions {
+    display: none;
+  }
+
+  .touchInstructions {
+    display: inline;
+  }
+
+  .touchControls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+  }
+
+  .touchControls button {
+    --pad-accent: var(--accent-sage);
+    min-height: 64px;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--pad-accent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--pad-accent) 16%, var(--card));
+    color: var(--foreground);
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .touchControls button:last-child {
+    --pad-accent: var(--accent-blue);
+  }
+
+  .touchControls button:active {
+    background: color-mix(in srgb, var(--pad-accent) 36%, var(--card));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .touchControls button {
+    transition: scale 120ms ease-out, background-color 120ms ease-out;
+  }
+
+  .touchControls button:active {
+    scale: 0.96;
+  }
+}

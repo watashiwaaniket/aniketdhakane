@@ -221,7 +221,11 @@ export function RhythmGame() {
           <span>Hits <strong>{score.hits}</strong></span>
           <span>Misses <strong>{score.misses}/{MISS_LIMIT}</strong></span>
         </div>
-        <p className={styles.instructions}>Tap a lane or press {keyLabel(keys[0])} or {keyLabel(keys[1])} as a note reaches the line. Three misses end the run.</p>
+        <p className={styles.instructions}>
+          <span className={styles.keyboardInstructions}>Tap a lane or press {keyLabel(keys[0])} or {keyLabel(keys[1])}</span>
+          <span className={styles.touchInstructions}>Tap Left for the top lane or Right for the bottom lane</span>
+          {" as a note reaches the line. Three misses end the run."}
+        </p>
 
         <div className={styles.lanes}>
           {keys.map((key, index) => {
@@ -261,6 +265,14 @@ export function RhythmGame() {
               </button>
             );
           })}
+        </div>
+        <div className={styles.touchControls} role="group" aria-label="Touch controls">
+          <button type="button" onClick={() => hit(0)}>
+            <span aria-hidden="true">←</span> Left
+          </button>
+          <button type="button" onClick={() => hit(1)}>
+            Right <span aria-hidden="true">→</span>
+          </button>
         </div>
       </section>
     </>
